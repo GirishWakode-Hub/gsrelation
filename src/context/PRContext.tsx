@@ -95,6 +95,7 @@ interface PRContextType {
   isAdminAuthenticated: boolean;
   adminToken: string | null;
   adminUser: any | null;
+  isStandaloneAdminMode: boolean;
   loginAdmin: (id: string, pass: string) => Promise<{ success: boolean; error?: string }>;
   logoutAdmin: () => void;
 }
@@ -102,6 +103,40 @@ interface PRContextType {
 const PRContext = createContext<PRContextType | undefined>(undefined);
 
 export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  // Check if accessing via dedicated admin subdomain (e.g. admin.gsrelation.com), path (/admin), or query param (?app=admin)
+  const isDedicatedAdminURL = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    const hostname = window.location.hostname.toLowerCase();
+    const pathname = window.location.pathname.toLowerCase();
+    const searchParams = new URLSearchParams(window.location.search);
+    return (
+      hostname.startsWith('admin.') ||
+      hostname.includes('-admin') ||
+      pathname.startsWith('/admin') ||
+      searchParams.get('app') === 'admin' ||
+      searchParams.get('portal') === 'admin' ||
+      searchParams.get('mode') === 'admin' ||
+      searchParams.get('view') === 'admin'
+    );
+  };
+
+  const [isStandaloneAdminMode] = useState<boolean>(() => isDedicatedAdminURL());
+
+  // Determine initial page
+  const getInitialPage = (): PageRoute => {
+    if (typeof window === 'undefined') return 'home';
+    if (isDedicatedAdminURL()) return 'admin';
+    const searchParams = new URLSearchParams(window.location.search);
+    const view = searchParams.get('view') || searchParams.get('page');
+    if (view && [
+      'home', 'services', 'work', 'case-study', 'newsroom', 'press-release',
+      'media-gallery', 'insights', 'blog-post', 'about', 'contact',
+      'reports-analytics', 'client-portal', 'admin'
+    ].includes(view)) {
+      return view as PageRoute;
+    }
+    return 'home';
+  };
   // Theme State ('light' | 'midnight')
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     if (typeof window !== 'undefined') {
@@ -143,7 +178,7 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   const [currentUser, setCurrentUser] = useState<User | null>(INITIAL_USERS[0]); // Default to Elena (Admin)
   const [currentRole, setCurrentRole] = useState<UserRole>('PUBLIC');
-  const [currentPage, setCurrentPage] = useState<PageRoute>('home');
+  const [currentPage, setCurrentPage] = useState<PageRoute>(getInitialPage);
   const [selectedCaseStudySlug, setSelectedCaseStudySlug] = useState<string | null>(null);
   const [selectedPressReleaseSlug, setSelectedPressReleaseSlug] = useState<string | null>(null);
   const [selectedBlogPostSlug, setSelectedBlogPostSlug] = useState<string | null>(null);
@@ -151,6 +186,16 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false);
   const [isConciergeOpen, setIsConciergeOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  // Sync document title and clean URL based on page mode
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (currentPage === 'admin') {
+      document.title = 'GSRelation Admin | Executive Control Center';
+    } else {
+      document.title = 'GS • Relation | Strategic Communications & PR';
+    }
+  }, [currentPage]);
 
   // Admin Auth State
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
@@ -216,7 +261,11 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     localStorage.removeItem('gsr_admin_token');
     localStorage.removeItem('gsr_admin_user');
     showToast('Admin Logged Out', 'You have been safely signed out of the command center.');
-    navigateTo('home');
+    if (isStandaloneAdminMode) {
+      setCurrentPage('admin');
+    } else {
+      navigateTo('home');
+    }
   };
 
   // Entity States with resilient instant defaults
@@ -367,6 +416,7 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         isAdminAuthenticated,
         adminToken,
         adminUser,
+        isStandaloneAdminMode,
         loginAdmin,
         logoutAdmin,
       }}

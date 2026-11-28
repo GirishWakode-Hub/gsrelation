@@ -10,7 +10,8 @@ import {
   ArrowUpRight,
   Shield,
   Award,
-  Globe
+  Globe,
+  Lock
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -235,17 +236,6 @@ export const Footer: React.FC = () => {
                   <span>Client Campaign Portal →</span>
                 </button>
               </li>
-              <li>
-                <button
-                  id="footer-admin-link"
-                  onClick={() => navigateTo('admin')}
-                  className={`font-semibold transition-colors flex items-center gap-1 ${
-                    isDark ? 'text-[#D4D7CC] hover:text-white' : 'text-[#7A5E2E] hover:text-[#1C1917]'
-                  }`}
-                >
-                  <span>Admin Control Center →</span>
-                </button>
-              </li>
             </ul>
           </div>
 
@@ -288,12 +278,23 @@ export const Footer: React.FC = () => {
           <div>
             © {new Date().getFullYear()} GS • Relation. All rights reserved.
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <button onClick={() => navigateTo('about')} className={isDark ? 'hover:text-white' : 'hover:text-[#1C1917]'}>
               Agency Governance
             </button>
             <button onClick={() => navigateTo('contact')} className={isDark ? 'hover:text-white' : 'hover:text-[#1C1917]'}>
               Press Desk
+            </button>
+            <button
+              id="footer-staff-login-btn"
+              onClick={() => navigateTo('admin')}
+              className={`flex items-center gap-1 opacity-70 hover:opacity-100 transition-opacity ${
+                isDark ? 'hover:text-emerald-400' : 'hover:text-[#1C473A]'
+              }`}
+              title="Staff & Executive Management Portal"
+            >
+              <Lock className="w-3 h-3" />
+              <span>Staff Login</span>
             </button>
             <span className="opacity-30">|</span>
             <span className={`flex items-center gap-1.5 font-medium ${

@@ -379,7 +379,7 @@ export const ContactPage: React.FC = () => {
               </p>
               <div className="bg-black/30 p-4 rounded-md border border-white/10 text-xs space-y-1.5 text-white/90">
                 <div>
-                  Executive Desk: <span className="text-[#E0C078] font-mono font-medium">executive@gsrelation.in</span>
+                  Executive Desk: <span className="text-[#E0C078] font-mono font-medium">executive@gsrelation.com</span>
                 </div>
                 <div>
                   Direct Telephone: <a href="tel:8805915047" className="text-white/80 font-mono hover:text-[#E0C078] transition-colors">+91 88059 15047</a>
@@ -411,7 +411,7 @@ export const ContactPage: React.FC = () => {
                   Emergency Wire: <a href="tel:9373831640" className="text-[#E0C078] font-mono font-medium hover:underline">+91 93738 31640</a>
                 </div>
                 <div>
-                  Secure Desk: <span className="text-white/70">crisis@gsrelation.in</span>
+                  Secure Desk: <span className="text-white/70">crisis@gsrelation.com</span>
                 </div>
               </div>
             </div>

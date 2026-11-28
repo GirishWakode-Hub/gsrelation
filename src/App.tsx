@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PRProvider, usePR } from './context/PRContext';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
@@ -7,6 +7,7 @@ import { ConsultationModal } from './components/common/ConsultationModal';
 import { AiConciergeModal } from './components/common/AiConciergeModal';
 import { ToastContainer } from './components/common/Toast';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { ReadingProgressBar } from './components/common/ReadingProgressBar';
 
 // Pages
 import { HomePage } from './components/pages/HomePage';
@@ -26,7 +27,19 @@ import { AdminDashboard } from './components/admin/AdminDashboard';
 import { AdminLoginPage } from './components/admin/AdminLoginPage';
 
 const MainLayout: React.FC = () => {
-  const { currentPage, theme, isAdminAuthenticated } = usePR();
+  const { currentPage, theme, isAdminAuthenticated, navigateTo } = usePR();
+
+  // Keyboard shortcut to quickly access Admin: Alt + A or Ctrl + Shift + A
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.altKey && (e.key === 'a' || e.key === 'A')) || (e.ctrlKey && e.shiftKey && (e.key === 'a' || e.key === 'A'))) {
+        e.preventDefault();
+        navigateTo('admin');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [navigateTo]);
 
   // If viewing dedicated Admin section, render full standalone Admin suite
   if (currentPage === 'admin' || currentPage === 'admin-dashboard') {
@@ -79,6 +92,7 @@ const MainLayout: React.FC = () => {
       <ConsultationModal />
       <AiConciergeModal />
       <ToastContainer />
+      <ReadingProgressBar />
     </div>
   );
 };

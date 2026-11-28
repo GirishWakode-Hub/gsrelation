@@ -113,10 +113,10 @@ export const OurWorkPage: React.FC = () => {
             <div
               key={cs.id}
               onClick={() => navigateTo('case-study', cs.slug || cs.id)}
-              className={`rounded-md overflow-hidden cursor-pointer group flex flex-col justify-between transition-all duration-300 border shadow-2xs hover:shadow-md ${
+              className={`rounded-md overflow-hidden cursor-pointer group flex flex-col justify-between transition-all duration-300 border shadow-2xs hover:shadow-md gpu-layer ${
                 isDark
-                  ? 'bg-[#151F33] border-[#1E293B] hover:border-emerald-500/40'
-                  : 'bg-white border-[#E2D9C8] hover:border-[#9B783E]'
+                  ? 'bg-[#151F33] border-[#1E293B] hover:border-emerald-500/40 hover:-translate-y-1'
+                  : 'bg-white border-[#E2D9C8] hover:border-[#9B783E] hover:-translate-y-1'
               }`}
             >
               <div>
@@ -124,6 +124,8 @@ export const OurWorkPage: React.FC = () => {
                   <img
                     src={cs.heroImage}
                     alt={cs.title}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
                   />
@@ -168,7 +170,7 @@ export const OurWorkPage: React.FC = () => {
                       Secured Media Outlets:
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {cs.tier1Outlets.map((outlet, i) => (
+                      {(cs.tier1Outlets || []).map((outlet, i) => (
                         <span
                           key={i}
                           className={`px-2 py-0.5 rounded-sm text-[10px] font-medium border ${

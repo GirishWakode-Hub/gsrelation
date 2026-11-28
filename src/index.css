@@ -237,10 +237,71 @@
   background-color: #FFFFFF;
   border: 1px solid #E5DECE;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateZ(0);
 }
 
 .luxe-card:hover {
   border-color: #B8934C;
   box-shadow: 0 8px 30px -10px rgba(155, 120, 62, 0.08);
+  transform: translateY(-2px) translateZ(0);
+}
+
+/* GPU Accelerated & 60 FPS Smooth Performance Utilities */
+.gpu-layer {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Glassmorphism Panels */
+.glass-panel-light {
+  background: rgba(250, 248, 245, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(229, 222, 206, 0.8);
+}
+
+.glass-panel-dark {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 41, 59, 0.8);
+}
+
+/* Subtle Ambient Dot Grid for Luxury Depth */
+.ambient-dot-grid {
+  background-image: radial-gradient(rgba(155, 120, 62, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.ambient-dot-grid-dark {
+  background-image: radial-gradient(rgba(52, 211, 153, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Animations */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 20s linear infinite;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 

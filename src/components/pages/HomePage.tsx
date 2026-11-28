@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { usePR } from '../../context/PRContext';
 import { FOUNDER_PROFILE, CO_FOUNDER_PROFILE } from '../../data/mockData';
 import {
@@ -16,7 +16,7 @@ import {
   BarChart3,
   Users,
   Quote,
-  Camera
+  Camera,
 } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
@@ -31,6 +31,7 @@ export const HomePage: React.FC = () => {
     setIsConsultationModalOpen,
     theme,
   } = usePR();
+
 
   const isDark = theme === 'midnight';
   const featuredCases = (caseStudies || []).slice(0, 3);
@@ -143,7 +144,7 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Hero Right: Deep Sovereign Folio with PR Intelligence & 4-Cell Stats Card */}
+          {/* Hero Right: Deep Sovereign Folio with PR Intelligence & Impact Stats */}
           <div
             className={`lg:col-span-5 flex flex-col text-white justify-between ${
               isDark ? 'bg-[#0E1524]' : 'bg-[#13221E] border-l border-[#E2D9C8]'
@@ -507,16 +508,18 @@ export const HomePage: React.FC = () => {
               <div
                 key={cs.id}
                 onClick={() => navigateTo('case-study', cs.slug || cs.id)}
-                className={`rounded-md overflow-hidden transition-all duration-300 cursor-pointer group flex flex-col justify-between border shadow-2xs hover:shadow-md ${
+                className={`rounded-md overflow-hidden transition-all duration-300 cursor-pointer group flex flex-col justify-between border shadow-2xs hover:shadow-md gpu-layer ${
                   isDark
-                    ? 'bg-[#151F33] border-[#1E293B] hover:border-emerald-500/40'
-                    : 'bg-white border-[#E2D9C8] hover:border-[#9B783E]'
+                    ? 'bg-[#151F33] border-[#1E293B] hover:border-emerald-500/40 hover:-translate-y-1'
+                    : 'bg-white border-[#E2D9C8] hover:border-[#9B783E] hover:-translate-y-1'
                 }`}
               >
                 <div className="relative h-48 overflow-hidden bg-[#0F172A]">
                   <img
                     src={cs.heroImage}
                     alt={cs.title}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
                   />
@@ -716,7 +719,7 @@ export const HomePage: React.FC = () => {
                     }`}
                   >
                     <img
-                      src={typeof window !== 'undefined' ? (localStorage.getItem('gsrelation_founder_photo') || FOUNDER_PROFILE.photo) : FOUNDER_PROFILE.photo}
+                      src="./assets/aistudio/WhatsApp_Image_2026-11-28_at_1.39.37_PM_e23d2ad1.jpeg"
                       alt={FOUNDER_PROFILE.name}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
@@ -780,7 +783,7 @@ export const HomePage: React.FC = () => {
                     }`}
                   >
                     <img
-                      src={typeof window !== 'undefined' ? (localStorage.getItem('gsrelation_aditi_photo') || CO_FOUNDER_PROFILE.photo) : CO_FOUNDER_PROFILE.photo}
+                      src="./assets/aistudio/WhatsApp_Image_2026-11-28_at_1.39.38_PM_3e9c34d0.jpeg"
                       alt={CO_FOUNDER_PROFILE.name}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"

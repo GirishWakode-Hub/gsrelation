@@ -300,7 +300,7 @@ export const CaseStudyDetailPage: React.FC = () => {
                 Tier-1 Earned Coverage
               </div>
               <div className="space-y-2">
-                {study.tier1Outlets.map((outlet, i) => (
+                {(study.tier1Outlets || []).map((outlet, i) => (
                   <div
                     key={i}
                     className={`flex items-center justify-between text-xs p-2.5 rounded-lg border ${

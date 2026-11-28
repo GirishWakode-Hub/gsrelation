@@ -1,16 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { usePR, PageRoute } from '../../context/PRContext';
 import { Logo } from './Logo';
-import { AiModLogo } from './AiModLogo';
 import {
   Search,
   Menu,
   X,
   ArrowRight,
-  Briefcase,
-  BarChart2,
   BookOpen,
-  ShieldCheck,
   Moon,
   Sun,
   MessageSquareQuote
@@ -337,7 +333,7 @@ export const Header: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 w-full flex-1">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
               {/* Left Column: Primary Public Navigation */}
-              <div className="lg:col-span-6 space-y-6">
+              <div className="lg:col-span-8 space-y-6">
                 <div
                   className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] pb-2 border-b ${
                     theme === 'midnight'
@@ -349,7 +345,7 @@ export const Header: React.FC = () => {
                   <span>Navigation</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {fullOverlayNav.map((link) => {
                     const isActive = currentPage === link.route;
                     return (
@@ -372,11 +368,11 @@ export const Header: React.FC = () => {
                             className={`text-base sm:text-lg font-serif tracking-tight transition-colors ${
                               isActive
                                 ? theme === 'midnight'
-                                  ? 'text-emerald-400 font-semibold'
-                                  : 'text-[#1C473A] font-semibold'
-                                : theme === 'midnight'
-                                  ? 'text-slate-200 group-hover:text-white'
-                                  : 'text-[#1C1917] group-hover:text-[#1C473A]'
+                                ? 'text-emerald-400 font-semibold'
+                                : 'text-[#1C473A] font-semibold'
+                              : theme === 'midnight'
+                                ? 'text-slate-200 group-hover:text-white'
+                                : 'text-[#1C1917] group-hover:text-[#1C473A]'
                             }`}
                           >
                             {link.label}
@@ -398,126 +394,9 @@ export const Header: React.FC = () => {
                 </div>
               </div>
 
-              {/* Middle Column: Portals & Intelligence (including Admin Command Center) */}
-              <div className="lg:col-span-3 space-y-6">
-                <div className="space-y-6">
-                  <div className="space-y-3">
-                    <div
-                      className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] pb-2 border-b ${
-                        theme === 'midnight'
-                          ? 'text-slate-400 border-[#1E293B]'
-                          : 'text-[#8C8273] border-[#E5DECE]'
-                      }`}
-                    >
-                      <Briefcase className={`w-3 h-3 ${theme === 'midnight' ? 'text-emerald-400' : 'text-[#9B783E]'}`} />
-                      <span>Portals & Intelligence</span>
-                    </div>
-
-                    <button
-                      id="overlay-nav-ai-concierge"
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        setIsConciergeOpen(true);
-                      }}
-                      className={`w-full text-left p-3.5 rounded-md border transition-all duration-200 group ${
-                        theme === 'midnight'
-                          ? 'bg-[#1E293B]/70 hover:bg-[#1E293B] border-emerald-400/30'
-                          : 'bg-white hover:bg-[#F9F6F0] border-[#E5DECE] hover:border-[#9B783E]'
-                      }`}
-                    >
-                      <div className="text-xs font-semibold flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <AiModLogo size="xs" animated={true} />
-                          <span className={theme === 'midnight' ? 'text-white' : 'text-[#1C1917]'}>AI PR Moderator & Guide</span>
-                        </div>
-                        <ArrowRight className={`w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity ${
-                          theme === 'midnight' ? 'text-emerald-400' : 'text-[#9B783E]'
-                        }`} />
-                      </div>
-                      <p className={`text-[11px] mt-1 font-light ${theme === 'midnight' ? 'text-slate-400' : 'text-[#6B6357]'}`}>
-                        Dual Gemini + ChatGPT trained concierge for guidance & strategy
-                      </p>
-                    </button>
-
-                    <button
-                      id="overlay-nav-client-portal"
-                      onClick={() => {
-                        setCurrentRole('CLIENT');
-                        handleNavClick('client-portal');
-                      }}
-                      className={`w-full text-left p-3.5 rounded-md border transition-all duration-200 group ${
-                        theme === 'midnight'
-                          ? 'bg-[#1E293B]/50 hover:bg-[#1E293B] border-white/10 hover:border-emerald-400/40'
-                          : 'bg-white hover:bg-[#F9F6F0] border-[#E5DECE] hover:border-[#9B783E]'
-                      }`}
-                    >
-                      <div className={`text-xs font-semibold flex items-center justify-between ${
-                        theme === 'midnight' ? 'text-white group-hover:text-emerald-400' : 'text-[#1C1917] group-hover:text-[#1C473A]'
-                      }`}>
-                        <span>Client Campaign Portal</span>
-                        <ArrowRight className="w-3 h-3 opacity-60 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                      <p className={`text-[11px] mt-1 font-light ${theme === 'midnight' ? 'text-slate-400' : 'text-[#6B6357]'}`}>
-                        Live deliverables, media wire monitoring & coverage reports
-                      </p>
-                    </button>
-
-                    <button
-                      id="overlay-nav-reports-analytics"
-                      onClick={() => {
-                        handleNavClick('reports-analytics');
-                      }}
-                      className={`w-full text-left p-3.5 rounded-md border transition-all duration-200 group ${
-                        theme === 'midnight'
-                          ? 'bg-[#1E293B]/50 hover:bg-[#1E293B] border-white/10 hover:border-emerald-400/40'
-                          : 'bg-white hover:bg-[#F9F6F0] border-[#E5DECE] hover:border-[#9B783E]'
-                      }`}
-                    >
-                      <div className={`text-xs font-semibold flex items-center justify-between ${
-                        theme === 'midnight' ? 'text-white group-hover:text-emerald-400' : 'text-[#1C1917] group-hover:text-[#1C473A]'
-                      }`}>
-                        <div className="flex items-center gap-1.5">
-                          <BarChart2 className={`w-3.5 h-3.5 ${theme === 'midnight' ? 'text-emerald-400' : 'text-[#9B783E]'}`} />
-                          <span>Reports & Analytics</span>
-                        </div>
-                        <ArrowRight className="w-3 h-3 opacity-60 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                      <p className={`text-[11px] mt-1 font-light ${theme === 'midnight' ? 'text-slate-400' : 'text-[#6B6357]'}`}>
-                        Earned media value, sentiment analysis & reach metrics
-                      </p>
-                    </button>
-
-                    <button
-                      id="overlay-nav-admin-portal"
-                      onClick={() => {
-                        handleNavClick('admin');
-                      }}
-                      className={`w-full text-left p-3.5 rounded-md border transition-all duration-200 group ${
-                        theme === 'midnight'
-                          ? 'bg-[#1E293B]/50 hover:bg-[#1E293B] border-white/10 hover:border-emerald-400/40'
-                          : 'bg-white hover:bg-[#F9F6F0] border-[#E5DECE] hover:border-[#9B783E]'
-                      }`}
-                    >
-                      <div className={`text-xs font-semibold flex items-center justify-between ${
-                        theme === 'midnight' ? 'text-slate-200 group-hover:text-white' : 'text-[#1C1917] group-hover:text-[#1C473A]'
-                      }`}>
-                        <div className="flex items-center gap-1.5">
-                          <ShieldCheck className={`w-3.5 h-3.5 ${theme === 'midnight' ? 'text-emerald-400' : 'text-[#9B783E]'}`} />
-                          <span>Admin Control Center</span>
-                        </div>
-                        <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                      <p className={`text-[11px] mt-1 font-light ${theme === 'midnight' ? 'text-slate-400' : 'text-[#6B6357]'}`}>
-                        Executive suite with ID & Password authentication
-                      </p>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
               {/* Right Column: Editorial Featured Story Card */}
               <div
-                className={`hidden lg:flex lg:col-span-3 flex-col justify-between p-6 rounded-md border relative overflow-hidden ${
+                className={`hidden lg:flex lg:col-span-4 flex-col justify-between p-6 rounded-md border relative overflow-hidden ${
                   theme === 'midnight'
                     ? 'bg-[#1E293B] border-emerald-400/30 text-white'
                     : 'bg-[#F4EFE6] border-[#DDD4C0] text-[#1C1917]'

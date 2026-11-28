@@ -92,13 +92,13 @@ const PLATFORM_FEATURES: FeatureCard[] = [
     highlights: ['Embargo draft review & 1-click approvals', 'Live pitching pipeline tracking', 'Direct account lead chat']
   },
   {
-    id: 'feat-admin-studio',
-    category: 'Agency Command Center',
-    title: 'Admin AI PR Studio & Agency Operations',
-    description: 'Full-stack agency management console featuring 5 specialized generative AI engines: Press Release Drafter, Headline Angle Suite, Journalist Pitch Crafter, Social Media Thread Writer, and Crisis Response Holding Statements.',
-    badge: 'Admin & AI Studio',
-    route: 'admin' as PageRoute,
-    highlights: ['5 generative AI PR engines', 'Client CRM & campaign management', 'Audit logs & database reset']
+    id: 'feat-advisory',
+    category: 'Strategic Communications',
+    title: 'High-Stakes Advisory & Retainer Desks',
+    description: 'Comprehensive strategic communications roadmaps for enterprise leaders, pre-IPO ventures, and institutions managing national media narratives.',
+    badge: 'Executive Advisory',
+    route: 'services' as PageRoute,
+    highlights: ['Bespoke crisis playbook design', 'Tier-1 editorial engagement', 'C-suite narrative alignment']
   },
   {
     id: 'feat-newsroom',

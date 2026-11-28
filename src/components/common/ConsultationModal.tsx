@@ -271,7 +271,7 @@ ${dossier.preCallChecklist.map((check) => `[ ] ${check}`).join('\n')}
 
 Protected by GSRelation Standard NDA Protocol.
 Bureau Desks: Amravati • Akola • Pune • Nashik
-https://gsrelation.in`;
+https://gsrelation.com`;
 
     const blob = new Blob([textDownloadClean(textToDownload)], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);

@@ -57,7 +57,7 @@ export const AboutPage: React.FC = () => {
     },
   ] : [
     {
-      label: 'Aditi Wankhade — Executive Portrait (Official)',
+      label: 'Miss. Aditi Wankhade — Executive Portrait (Official)',
       url: '/images/rahi.png',
     },
   ];
@@ -209,8 +209,8 @@ export const AboutPage: React.FC = () => {
             <div
               className={`lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6 border-b lg:border-b-0 lg:border-r ${
                 isDark
-                  ? 'bg-[#0F172A] border-[#1E293B] text-white'
-                  : 'bg-[#1C1917] border-[#2C2825] text-white'
+                  ? 'bg-gradient-to-br from-[#0F172A] via-[#11222A] to-[#090D16] border-emerald-500/20 text-white'
+                  : 'bg-gradient-to-br from-[#1C382E] via-[#142A22] to-[#0D1C17] border-[#9B783E]/30 text-white'
               }`}
             >
               <div className="space-y-4">
@@ -224,19 +224,6 @@ export const AboutPage: React.FC = () => {
                   >
                     <span>CEO & Director</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openPhotoModal('founder')}
-                    className={`text-xs inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors ${
-                      isDark
-                        ? 'bg-white/10 hover:bg-white/20 text-white'
-                        : 'bg-white/15 hover:bg-white/25 text-white'
-                    }`}
-                    title="Change or upload Mr. Girish Wakode's photo"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    <span>Change Headshot</span>
-                  </button>
                 </div>
 
                 {/* Completely unobstructed, high-resolution portrait in proper size */}
@@ -248,8 +235,10 @@ export const AboutPage: React.FC = () => {
                   }`}
                 >
                   <img
-                    src={founderPhoto}
+                    src="./assets/aistudio/WhatsApp_Image_2026-11-28_at_1.39.37_PM_e23d2ad1.jpeg"
                     alt={FOUNDER_PROFILE.name}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover object-top hover:scale-102 transition-transform duration-500"
                   />
@@ -410,8 +399,8 @@ export const AboutPage: React.FC = () => {
             <div
               className={`lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6 border-b lg:border-b-0 lg:border-r ${
                 isDark
-                  ? 'bg-[#0F172A] border-[#1E293B] text-white'
-                  : 'bg-[#1C1917] border-[#2C2825] text-white'
+                  ? 'bg-gradient-to-br from-[#0F172A] via-[#11222A] to-[#090D16] border-emerald-500/20 text-white'
+                  : 'bg-gradient-to-br from-[#1C382E] via-[#142A22] to-[#0D1C17] border-[#9B783E]/30 text-white'
               }`}
             >
               <div className="space-y-4">
@@ -436,8 +425,10 @@ export const AboutPage: React.FC = () => {
                   }`}
                 >
                   <img
-                    src={aditiPhoto}
+                    src="./assets/aistudio/WhatsApp_Image_2026-11-28_at_1.39.38_PM_3e9c34d0.jpeg"
                     alt={CO_FOUNDER_PROFILE.name}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover object-top hover:scale-102 transition-transform duration-500"
                   />
@@ -511,7 +502,7 @@ export const AboutPage: React.FC = () => {
                       isDark ? 'text-emerald-400' : 'text-[#7A5E2E]'
                     }`}
                   >
-                    — Aditi Wankhade, Deputy CEO & Co-Founder
+                    — Miss. Aditi Wankhade, Deputy CEO & Co-Founder
                   </div>
                 </div>
 
@@ -528,10 +519,10 @@ export const AboutPage: React.FC = () => {
                     Specialising in strategic planning, marketing, brand positioning, and business development, she brings a structured, creative, and forward-thinking approach to building impactful strategies.
                   </p>
                   <p>
-                    As a Co-Founder and part of the company’s leadership, Aditi is actively involved in strengthening GSRelation’s operations, market presence, and long-term vision. Her expertise in strategy and marketing, combined with her understanding of communication and brand development, complements the company’s work in public relations and strategic communications.
+                    As a Co-Founder and part of the company’s leadership, Miss. Aditi is actively involved in strengthening GSRelation’s operations, market presence, and long-term vision. Her expertise in strategy and marketing, combined with her understanding of communication and brand development, complements the company’s work in public relations and strategic communications.
                   </p>
                   <p>
-                    With a focus on planning, innovation, and sustainable growth, Aditi contributes to positioning GSRelation as a modern communications company built to create visibility, influence, and lasting impact.
+                    With a focus on planning, innovation, and sustainable growth, Miss. Aditi contributes to positioning GSRelation as a modern communications company built to create visibility, influence, and lasting impact.
                   </p>
                 </div>
 
@@ -579,7 +570,7 @@ export const AboutPage: React.FC = () => {
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <span className={`text-xs ${isDark ? 'text-[#94A3B8]' : 'text-[#8C8273]'}`}>
-                  Strategic partnerships & brand growth reviewed by Aditi Wankhade
+                  Strategic partnerships & brand growth reviewed by Miss. Aditi Wankhade
                 </span>
               </div>
             </div>
@@ -669,7 +660,7 @@ export const AboutPage: React.FC = () => {
               Senior Partners & <span className={`italic ${isDark ? 'text-emerald-400' : 'text-[#1C473A]'}`}>Practice Directors</span>
             </h2>
             <p className={`text-sm max-w-2xl font-light ${isDark ? 'text-[#94A3B8]' : 'text-[#5C564E]'}`}>
-              Directed by CEO & Director Mr. Girish Wakode alongside Deputy CEO & Co-Founder Aditi Wankhade and senior practice partners with extensive national journalism, public affairs, and capital markets experience.
+              Directed by CEO & Director Mr. Girish Wakode alongside Deputy CEO & Co-Founder Miss. Aditi Wankhade and senior practice partners with extensive national journalism, public affairs, and capital markets experience.
             </p>
           </div>
 
@@ -857,7 +848,7 @@ export const AboutPage: React.FC = () => {
               >
                 {photoModalTarget === 'founder'
                   ? "Select a high-resolution executive portrait or upload Mr. Girish Wakode's official headshot photo."
-                  : "Select a high-resolution executive portrait or upload Aditi Wankhade's official headshot photo."}
+                  : "Select a high-resolution executive portrait or upload Miss. Aditi Wankhade's official headshot photo."}
               </p>
             </div>
 

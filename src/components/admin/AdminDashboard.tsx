@@ -348,9 +348,15 @@ export const AdminDashboard: React.FC = () => {
             {/* Exit to Public Website */}
             <button
               id="admin-nav-exit-site"
-              onClick={() => navigateTo('home')}
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.location.hostname.startsWith('admin.')) {
+                  window.open('https://gsrelation.com', '_blank');
+                } else {
+                  navigateTo('home');
+                }
+              }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white transition-colors"
-              title="Return to Public Agency Website"
+              title="Open Public Agency Website (gsrelation.com)"
             >
               <Globe className={`w-3.5 h-3.5 ${isDark ? 'text-blue-400' : 'text-[#E0C078]'}`} />
               <span className="hidden sm:inline">Public Site</span>

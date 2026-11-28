@@ -74,11 +74,18 @@ export const AdminLoginPage: React.FC = () => {
 
         <button
           id="admin-login-exit-to-site"
-          onClick={() => navigateTo('home')}
+          onClick={() => {
+            if (typeof window !== 'undefined' && window.location.hostname.startsWith('admin.')) {
+              window.open('https://gsrelation.com', '_blank');
+            } else {
+              navigateTo('home');
+            }
+          }}
           className="flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 hover:text-white transition-all min-h-[40px] active:scale-95"
+          title="Open Public Agency Website"
         >
           <Globe className="w-3.5 h-3.5 text-blue-400" />
-          <span>Exit to Public Website</span>
+          <span>Public Site (gsrelation.com)</span>
         </button>
       </header>
 
