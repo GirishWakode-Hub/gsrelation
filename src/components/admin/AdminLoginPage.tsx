@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   Lock,
@@ -23,6 +23,29 @@ export const AdminLoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [hasExpressBackend, setHasExpressBackend] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/health')
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) return false;
+        const data = await res.json();
+        return data?.status === 'ok';
+      })
+      .then((ok) => {
+        if (active) setHasExpressBackend(Boolean(ok));
+      })
+      .catch(() => {
+        if (active) setHasExpressBackend(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const currentHostname = typeof window !== 'undefined' ? window.location.hostname : '';
 
   const handleGoogleLogin = async () => {
     setErrorMessage('');
@@ -179,115 +202,134 @@ export const AdminLoginPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-blue-900/50" />
-              <span className="shrink-0 mx-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                Or Local Server Credentials
-              </span>
-              <div className="flex-grow border-t border-blue-900/50" />
-            </div>
-
-            <form onSubmit={handleLogin} className="space-y-4">
-              {/* Admin ID Input */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="admin-id-input"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-300"
-                >
-                  Authorized Admin ID
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <input
-                    id="admin-id-input"
-                    type="text"
-                    value={adminId}
-                    onChange={(e) => setAdminId(e.target.value)}
-                    placeholder="Gsrelation.admin"
-                    required
-                    className="w-full pl-10 pr-4 py-2.5 bg-black/40 border border-blue-900/60 rounded-sm text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-colors font-mono"
-                  />
+            {hasExpressBackend ? (
+              <>
+                <div className="relative flex items-center py-1">
+                  <div className="flex-grow border-t border-blue-900/50" />
+                  <span className="shrink-0 mx-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                    Or Local Server Credentials
+                  </span>
+                  <div className="flex-grow border-t border-blue-900/50" />
                 </div>
-              </div>
 
-              {/* Password Input */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="admin-password-input"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-slate-300"
+                <form onSubmit={handleLogin} className="space-y-4">
+                  {/* Admin ID Input */}
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="admin-id-input"
+                      className="block text-[11px] font-bold uppercase tracking-wider text-slate-300"
+                    >
+                      Authorized Admin ID
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <User className="w-4 h-4" />
+                      </div>
+                      <input
+                        id="admin-id-input"
+                        type="text"
+                        value={adminId}
+                        onChange={(e) => setAdminId(e.target.value)}
+                        placeholder="Gsrelation.admin"
+                        required
+                        className="w-full pl-10 pr-4 py-2.5 bg-black/40 border border-blue-900/60 rounded-sm text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-colors font-mono"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Password Input */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="admin-password-input"
+                        className="block text-[11px] font-bold uppercase tracking-wider text-slate-300"
+                      >
+                        Security Key / Password
+                      </label>
+                      <span className="text-[10px] text-slate-400 font-mono">256-bit Encrypted</span>
+                    </div>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <Lock className="w-4 h-4" />
+                      </div>
+                      <input
+                        id="admin-password-input"
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        required
+                        className="w-full pl-10 pr-10 py-2.5 bg-black/40 border border-blue-900/60 rounded-sm text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-colors font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white transition-colors"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <button
+                    id="admin-login-submit-btn"
+                    type="submit"
+                    disabled={loading || googleLoading}
+                    className="w-full py-3 px-4 rounded-sm bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-bold uppercase tracking-widest transition-all duration-200 shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
                   >
-                    Security Key / Password
-                  </label>
-                  <span className="text-[10px] text-slate-400 font-mono">256-bit Encrypted</span>
-                </div>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Lock className="w-4 h-4" />
+                    {loading ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span>Verifying Executive Clearance...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Authenticate Local Session</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
+
+                {/* Quick Local Credentials Autofill Banner */}
+                <div className="p-3.5 rounded-sm bg-blue-950/40 border border-blue-800/40 text-xs text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2">
+                    <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
+                    <div>
+                      <div className="text-[11px] font-semibold text-white">Local Express Mode</div>
+                      <div className="text-[10px] font-mono text-slate-400">
+                        ID: <span className="text-blue-300">Gsrelation.admin</span> | Pass: <span className="text-blue-300">Gsr@9421</span>
+                      </div>
+                    </div>
                   </div>
-                  <input
-                    id="admin-password-input"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    required
-                    className="w-full pl-10 pr-10 py-2.5 bg-black/40 border border-blue-900/60 rounded-sm text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-colors font-mono"
-                  />
+
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white transition-colors"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={handleAutoFill}
+                    className="text-[10px] uppercase tracking-wider font-bold text-blue-400 hover:text-blue-300 bg-blue-900/40 hover:bg-blue-900/80 px-2.5 py-1.5 rounded-sm border border-blue-600/40 transition-colors shrink-0"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    Auto-fill
                   </button>
                 </div>
-              </div>
-
-              {/* Submit Button */}
-              <button
-                id="admin-login-submit-btn"
-                type="submit"
-                disabled={loading || googleLoading}
-                className="w-full py-3 px-4 rounded-sm bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-bold uppercase tracking-widest transition-all duration-200 shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
-              >
-                {loading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Verifying Executive Clearance...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Authenticate Local Session</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-
-            {/* Quick Local Credentials Autofill Banner */}
-            <div className="p-3.5 rounded-sm bg-blue-950/40 border border-blue-800/40 text-xs text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
-                <div>
-                  <div className="text-[11px] font-semibold text-white">Local Express Mode</div>
-                  <div className="text-[10px] font-mono text-slate-400">
-                    ID: <span className="text-blue-300">Gsrelation.admin</span> | Pass: <span className="text-blue-300">Gsr@9421</span>
-                  </div>
+              </>
+            ) : hasExpressBackend === false ? (
+              <div className="p-3.5 rounded-sm bg-blue-950/40 border border-blue-800/40 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
+                <div className="font-semibold text-white flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <span>Static Cloud Hosting Mode</span>
                 </div>
+                <p className="text-slate-400">
+                  Admin access on GitHub Pages runs directly on <span className="text-slate-200">Firebase Authentication &amp; Firestore</span>. Use <span className="text-slate-200">Sign in with Google</span> above.
+                </p>
+                {currentHostname && (
+                  <p className="text-slate-400 text-[10px]">
+                    If Google Sign-In shows an unauthorized domain error, add <span className="font-mono text-blue-300">{currentHostname}</span> under Firebase Console → Authentication → Settings → Authorized domains.
+                  </p>
+                )}
               </div>
-
-              <button
-                type="button"
-                onClick={handleAutoFill}
-                className="text-[10px] uppercase tracking-wider font-bold text-blue-400 hover:text-blue-300 bg-blue-900/40 hover:bg-blue-900/80 px-2.5 py-1.5 rounded-sm border border-blue-600/40 transition-colors shrink-0"
-              >
-                Auto-fill
-              </button>
-            </div>
+            ) : null}
           </div>
 
           {/* Security Footer */}

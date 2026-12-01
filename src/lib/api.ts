@@ -50,7 +50,8 @@ import {
 async function fetchJSON<T>(url: string, options?: RequestInit, fallbackData?: T): Promise<T> {
   try {
     const res = await fetch(url, options);
-    if (!res.ok) {
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
       throw new Error(`HTTP error! status: ${res.status}`);
     }
     return await res.json();
@@ -508,6 +509,12 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, password }),
     }).then(async (res) => {
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Local Express backend is not available on static hosting (GitHub Pages). Please click "Sign in with Google (Live Cloud Backend)" above.'
+        );
+      }
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || 'Failed to authenticate');
@@ -523,14 +530,23 @@ export const api = {
         Authorization: `Bearer ${token}`,
       },
     }).then(async (res) => {
-      if (!res.ok) throw new Error('Session invalid');
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        throw new Error('Session invalid');
+      }
       return (await res.json()) as { valid: boolean; user: any };
     }),
 
   adminLogout: () =>
     fetch('/api/admin/logout', {
       method: 'POST',
-    }).then((res) => res.json()),
+    }).then(async (res) => {
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        return res.json();
+      }
+      return { success: true };
+    }),
 
   // Activity Logs
   getActivityLogs: async () => {

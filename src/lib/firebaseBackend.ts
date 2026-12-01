@@ -118,10 +118,17 @@ export async function signInAdminWithGoogle(): Promise<{
     if (err?.code === 'auth/popup-closed-by-user') {
       return { success: false, error: 'Google sign-in popup was closed before completing authentication.' };
     }
-    if (err?.code === 'auth/unauthorized-domain') {
+    if (err?.code === 'auth/popup-blocked') {
       return {
         success: false,
-        error: 'This domain is not yet allowlisted in Firebase Console > Authentication > Settings > Authorized domains.',
+        error: 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.',
+      };
+    }
+    if (err?.code === 'auth/unauthorized-domain') {
+      const currentHost = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      return {
+        success: false,
+        error: `Domain "${currentHost}" is not yet authorized in Firebase Console > Authentication > Settings > Authorized domains. Add "${currentHost}" there and refresh.`,
       };
     }
     return { success: false, error: err?.message || 'Google authentication failed.' };
