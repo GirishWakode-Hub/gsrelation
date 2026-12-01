@@ -49,16 +49,16 @@ export const AboutPage: React.FC = () => {
   const curatedExecutiveOptions = photoModalTarget === 'founder' ? [
     {
       label: 'Mr. Girish Wakode — Executive Portrait (Official)',
-      url: '/1000296351.png',
+      url: './1000296351.png',
     },
     {
       label: 'Mr. Girish Wakode — Studio Portrait',
-      url: '/girish-wakode.jpg',
+      url: './girish-wakode.jpg',
     },
   ] : [
     {
       label: 'Miss. Aditi Wankhade — Executive Portrait (Official)',
-      url: '/images/rahi.png',
+      url: './images/rahi.png',
     },
   ];
 
@@ -67,7 +67,7 @@ export const AboutPage: React.FC = () => {
     try {
       const endpoint = target === 'founder' ? '/api/upload-founder-photo' : '/api/upload-aditi-photo';
       const storageKey = target === 'founder' ? 'gsrelation_founder_photo' : 'gsrelation_aditi_photo';
-      const defaultUrl = target === 'founder' ? `/girish-wakode.jpg?v=${Date.now()}` : `/images/rahi.png?v=${Date.now()}`;
+      const defaultUrl = target === 'founder' ? `./girish-wakode.jpg?v=${Date.now()}` : `./images/rahi.png?v=${Date.now()}`;
 
       const res = await fetch(endpoint, {
         method: 'POST',

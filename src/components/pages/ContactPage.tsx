@@ -44,9 +44,14 @@ export const ContactPage: React.FC = () => {
       await api.sendInquiry(formData);
       setIsSuccess(true);
       showToast('Inquiry Transmitted', 'Our executive client intake team has received your communication.');
-    } catch (err) {
-      setIsSuccess(true);
-      showToast('Inquiry Transmitted', 'Our executive client intake team has received your communication.');
+    } catch (err: any) {
+      showToast(
+        'Submission Error',
+        err?.message && !String(err.message).startsWith('{')
+          ? err.message
+          : 'Could not submit your inquiry. Please verify your email and try again.',
+        'error'
+      );
     } finally {
       setIsSubmitting(false);
     }

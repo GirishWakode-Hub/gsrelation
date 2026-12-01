@@ -27,7 +27,7 @@ export const INITIAL_USERS: User[] = [
     name: 'Miss. Aditi Wankhade',
     email: 'aditi@gsrelation.com',
     role: 'ADMIN',
-    avatar: '/images/rahi.png',
+    avatar: './images/rahi.png',
     title: 'Deputy CEO, Vice Managing Director & Co-Founder — GSRelation',
   },
   {

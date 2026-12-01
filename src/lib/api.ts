@@ -25,6 +25,27 @@ import {
   INITIAL_MEDIA_ASSETS,
   INITIAL_CLIENT_REPORTS
 } from '../data/mockData';
+import { auth } from '../firebase';
+import {
+  fetchPublishedPressReleases,
+  fetchPressReleaseBySlugPublic,
+  fetchAllPressReleasesAdmin,
+  fetchPublicCollection,
+  fetchAdminCollection,
+  createInquiryInFirestore,
+  createConsultationInFirestore,
+  createClientInFirestore,
+  deleteClientInFirestore,
+  createPressReleaseInFirestore,
+  deletePressReleaseInFirestore,
+  createMediaCoverageInFirestore,
+  deleteMediaCoverageInFirestore,
+  updateInquiryStatusInFirestore,
+  updateConsultationStatusInFirestore,
+  deleteConsultationInFirestore,
+  createMessageInFirestore,
+  seedInitialFirestoreData,
+} from './firebaseBackend';
 
 async function fetchJSON<T>(url: string, options?: RequestInit, fallbackData?: T): Promise<T> {
   try {
@@ -34,7 +55,6 @@ async function fetchJSON<T>(url: string, options?: RequestInit, fallbackData?: T
     }
     return await res.json();
   } catch (err) {
-    console.warn(`API call failed for ${url}, using local state:`, err);
     if (fallbackData !== undefined) {
       return fallbackData;
     }
@@ -42,31 +62,59 @@ async function fetchJSON<T>(url: string, options?: RequestInit, fallbackData?: T
   }
 }
 
+function hasFirebaseUser(): boolean {
+  return Boolean(auth.currentUser);
+}
+
 export const api = {
-  // Clients
-  getClients: () => fetchJSON<Client[]>('/api/clients', undefined, INITIAL_CLIENTS),
-  createClient: (client: Partial<Client>) =>
-    fetchJSON<Client>('/api/clients', {
+  // Clients (PII-protected: Firestore read/write only when Firebase Admin is signed in)
+  getClients: async () => {
+    if (hasFirebaseUser()) {
+      const items = await fetchAdminCollection<Client>('clients');
+      if (items.length > 0) return items;
+    }
+    return fetchJSON<Client[]>('/api/clients', undefined, INITIAL_CLIENTS);
+  },
+  createClient: async (client: Partial<Client>) => {
+    if (hasFirebaseUser()) {
+      return createClientInFirestore(client);
+    }
+    return fetchJSON<Client>('/api/clients', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(client),
-    }),
+    });
+  },
   updateClient: (id: string, client: Partial<Client>) =>
     fetchJSON<Client>(`/api/clients/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(client),
     }),
-  deleteClient: (id: string) =>
-    fetchJSON<Client>(`/api/clients/${id}`, { method: 'DELETE' }),
+  deleteClient: async (id: string) => {
+    if (hasFirebaseUser()) {
+      await deleteClientInFirestore(id);
+      return { id } as unknown as Client;
+    }
+    return fetchJSON<Client>(`/api/clients/${id}`, { method: 'DELETE' });
+  },
 
   // Campaigns
-  getCampaigns: (clientId?: string) =>
-    fetchJSON<Campaign[]>(
+  getCampaigns: async (clientId?: string) => {
+    try {
+      const items = await fetchPublicCollection<Campaign>('campaigns');
+      if (items.length > 0) {
+        return clientId ? items.filter((c) => c.clientId === clientId) : items;
+      }
+    } catch {
+      // Fallback if offline
+    }
+    return fetchJSON<Campaign[]>(
       clientId ? `/api/campaigns?clientId=${clientId}` : '/api/campaigns',
       undefined,
       clientId ? INITIAL_CAMPAIGNS.filter((c) => c.clientId === clientId) : INITIAL_CAMPAIGNS
-    ),
+    );
+  },
   createCampaign: (campaign: Partial<Campaign>) =>
     fetchJSON<Campaign>('/api/campaigns', {
       method: 'POST',
@@ -83,52 +131,112 @@ export const api = {
     fetchJSON<Campaign>(`/api/campaigns/${id}`, { method: 'DELETE' }),
 
   // Press Releases
-  getPressReleases: () =>
-    fetchJSON<PressRelease[]>('/api/press-releases', undefined, INITIAL_PRESS_RELEASES),
-  getPressReleaseBySlug: (slug: string) =>
-    fetchJSON<PressRelease>(
+  getPressReleases: async () => {
+    try {
+      const items = hasFirebaseUser()
+        ? await fetchAllPressReleasesAdmin()
+        : await fetchPublishedPressReleases();
+      if (items.length > 0) {
+        return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      }
+    } catch {
+      // Fallback if offline
+    }
+    return fetchJSON<PressRelease[]>('/api/press-releases', undefined, INITIAL_PRESS_RELEASES);
+  },
+  getPressReleaseBySlug: async (slug: string) => {
+    try {
+      const found = await fetchPressReleaseBySlugPublic(slug);
+      if (found) return found;
+    } catch {
+      // Fallback if offline
+    }
+    return fetchJSON<PressRelease>(
       `/api/press-releases/${slug}`,
       undefined,
       INITIAL_PRESS_RELEASES.find((p) => p.slug === slug || p.id === slug)
-    ),
-  createPressRelease: (pr: Partial<PressRelease>) =>
-    fetchJSON<PressRelease>('/api/press-releases', {
+    );
+  },
+  createPressRelease: async (pr: Partial<PressRelease>) => {
+    if (hasFirebaseUser()) {
+      return createPressReleaseInFirestore(pr);
+    }
+    return fetchJSON<PressRelease>('/api/press-releases', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(pr),
-    }),
+    });
+  },
   updatePressRelease: (id: string, pr: Partial<PressRelease>) =>
     fetchJSON<PressRelease>(`/api/press-releases/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(pr),
     }),
-  deletePressRelease: (id: string) =>
-    fetchJSON<PressRelease>(`/api/press-releases/${id}`, { method: 'DELETE' }),
+  deletePressRelease: async (id: string) => {
+    if (hasFirebaseUser()) {
+      await deletePressReleaseInFirestore(id);
+      return { id } as unknown as PressRelease;
+    }
+    return fetchJSON<PressRelease>(`/api/press-releases/${id}`, { method: 'DELETE' });
+  },
 
   // Media Coverage
-  getMediaCoverage: (clientId?: string) =>
-    fetchJSON<MediaCoverage[]>(
+  getMediaCoverage: async (clientId?: string) => {
+    try {
+      const items = await fetchPublicCollection<MediaCoverage>('mediaCoverage');
+      if (items.length > 0) {
+        const sorted = items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        return clientId ? sorted.filter((m) => m.clientId === clientId) : sorted;
+      }
+    } catch {
+      // Fallback if offline
+    }
+    return fetchJSON<MediaCoverage[]>(
       clientId ? `/api/media-coverage?clientId=${clientId}` : '/api/media-coverage',
       undefined,
       clientId ? INITIAL_MEDIA_COVERAGE.filter((m) => m.clientId === clientId) : INITIAL_MEDIA_COVERAGE
-    ),
-  createMediaCoverage: (coverage: Partial<MediaCoverage>) =>
-    fetchJSON<MediaCoverage>('/api/media-coverage', {
+    );
+  },
+  createMediaCoverage: async (coverage: Partial<MediaCoverage>) => {
+    if (hasFirebaseUser()) {
+      return createMediaCoverageInFirestore(coverage);
+    }
+    return fetchJSON<MediaCoverage>('/api/media-coverage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(coverage),
-    }),
-  deleteMediaCoverage: (id: string) =>
-    fetchJSON<MediaCoverage>(`/api/media-coverage/${id}`, { method: 'DELETE' }),
+    });
+  },
+  deleteMediaCoverage: async (id: string) => {
+    if (hasFirebaseUser()) {
+      await deleteMediaCoverageInFirestore(id);
+      return { id } as unknown as MediaCoverage;
+    }
+    return fetchJSON<MediaCoverage>(`/api/media-coverage/${id}`, { method: 'DELETE' });
+  },
 
   // Case Studies
-  getCaseStudies: () =>
-    fetchJSON<CaseStudy[]>('/api/case-studies', undefined, INITIAL_CASE_STUDIES),
+  getCaseStudies: async () => {
+    try {
+      const items = await fetchPublicCollection<CaseStudy>('caseStudies');
+      if (items.length > 0) return items;
+    } catch {
+      // Fallback if offline
+    }
+    return fetchJSON<CaseStudy[]>('/api/case-studies', undefined, INITIAL_CASE_STUDIES);
+  },
 
   // Blog Posts
-  getBlogPosts: () =>
-    fetchJSON<BlogPost[]>('/api/blog-posts', undefined, INITIAL_BLOG_POSTS),
+  getBlogPosts: async () => {
+    try {
+      const items = await fetchPublicCollection<BlogPost>('blogPosts');
+      if (items.length > 0) return items;
+    } catch {
+      // Fallback if offline
+    }
+    return fetchJSON<BlogPost[]>('/api/blog-posts', undefined, INITIAL_BLOG_POSTS);
+  },
   createBlogPost: (post: Partial<BlogPost>) =>
     fetchJSON<BlogPost>('/api/blog-posts', {
       method: 'POST',
@@ -139,8 +247,15 @@ export const api = {
     fetchJSON<BlogPost>(`/api/blog-posts/${id}`, { method: 'DELETE' }),
 
   // Media Assets
-  getMediaAssets: () =>
-    fetchJSON<MediaAsset[]>('/api/media-assets', undefined, INITIAL_MEDIA_ASSETS),
+  getMediaAssets: async () => {
+    try {
+      const items = await fetchPublicCollection<MediaAsset>('mediaAssets');
+      if (items.length > 0) return items;
+    } catch {
+      // Fallback if offline
+    }
+    return fetchJSON<MediaAsset[]>('/api/media-assets', undefined, INITIAL_MEDIA_ASSETS);
+  },
   createMediaAsset: (asset: Partial<MediaAsset>) =>
     fetchJSON<MediaAsset>('/api/media-assets', {
       method: 'POST',
@@ -149,37 +264,57 @@ export const api = {
     }),
 
   // Testimonials
-  getTestimonials: () =>
-    fetchJSON<Testimonial[]>('/api/testimonials', undefined, INITIAL_TESTIMONIALS),
+  getTestimonials: async () => {
+    try {
+      const items = await fetchPublicCollection<Testimonial>('testimonials');
+      if (items.length > 0) return items;
+    } catch {
+      // Fallback if offline
+    }
+    return fetchJSON<Testimonial[]>('/api/testimonials', undefined, INITIAL_TESTIMONIALS);
+  },
 
-  // Inquiries
-  getInquiries: () => fetchJSON<Inquiry[]>('/api/inquiries', undefined, []),
-  sendInquiry: (inquiry: Partial<Inquiry>) =>
-    fetchJSON<{ success: boolean; inquiry: Inquiry }>('/api/inquiries', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(inquiry),
-    }),
-  updateInquiryStatus: (id: string, status: string) =>
-    fetchJSON<Inquiry>(`/api/inquiries/${id}/status`, {
+  // Inquiries (Public creates go straight to Firestore; Admin reads from Firestore)
+  getInquiries: async () => {
+    if (hasFirebaseUser()) {
+      const items = await fetchAdminCollection<Inquiry>('inquiries');
+      return items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    }
+    return fetchJSON<Inquiry[]>('/api/inquiries', undefined, []);
+  },
+  sendInquiry: async (inquiry: Partial<Inquiry>) => {
+    const saved = await createInquiryInFirestore(inquiry);
+    return { success: true, inquiry: saved };
+  },
+  updateInquiryStatus: async (id: string, status: Inquiry['status']) => {
+    if (hasFirebaseUser()) {
+      await updateInquiryStatusInFirestore(id, status);
+      return { id, status } as unknown as Inquiry;
+    }
+    return fetchJSON<Inquiry>(`/api/inquiries/${id}/status`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
-    }),
+    });
+  },
 
   // Consultations & Booked Conversations
-  getConsultations: (clientId?: string) =>
-    fetchJSON<Consultation[]>(
+  getConsultations: async (clientId?: string) => {
+    if (hasFirebaseUser()) {
+      const items = await fetchAdminCollection<Consultation>('consultations');
+      const sorted = items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      return clientId ? sorted.filter((c) => c.clientId === clientId) : sorted;
+    }
+    return fetchJSON<Consultation[]>(
       clientId ? `/api/consultations?clientId=${clientId}` : '/api/consultations',
       undefined,
       []
-    ),
-  bookConsultation: (consultation: Partial<Consultation>) =>
-    fetchJSON<{ success: boolean; consultation: Consultation }>('/api/consultations', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(consultation),
-    }),
+    );
+  },
+  bookConsultation: async (consultation: Partial<Consultation>) => {
+    const saved = await createConsultationInFirestore(consultation);
+    return { success: true, consultation: saved };
+  },
   consultationAssist: (payload: {
     action: 'smart_fill' | 'refine_goals' | 'generate_dossier';
     sentence?: string;
@@ -206,36 +341,70 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     }),
-  updateConsultationStatus: (id: string, status: string, conversationNotes?: string) =>
-    fetchJSON<Consultation>(`/api/consultations/${id}/status`, {
+  updateConsultationStatus: async (
+    id: string,
+    status: Consultation['status'],
+    conversationNotes?: string
+  ) => {
+    if (hasFirebaseUser()) {
+      await updateConsultationStatusInFirestore(id, status, conversationNotes);
+      return { id, status, conversationNotes } as unknown as Consultation;
+    }
+    return fetchJSON<Consultation>(`/api/consultations/${id}/status`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status, conversationNotes }),
-    }),
-  deleteConsultation: (id: string) =>
-    fetchJSON<Consultation>(`/api/consultations/${id}`, { method: 'DELETE' }),
+    });
+  },
+  deleteConsultation: async (id: string) => {
+    if (hasFirebaseUser()) {
+      await deleteConsultationInFirestore(id);
+      return { id } as unknown as Consultation;
+    }
+    return fetchJSON<Consultation>(`/api/consultations/${id}`, { method: 'DELETE' });
+  },
 
   // Messages
-  getMessages: (clientId?: string) =>
-    fetchJSON<Message[]>(
+  getMessages: async (clientId?: string) => {
+    if (hasFirebaseUser()) {
+      try {
+        const items = await fetchAdminCollection<Message>('messages');
+        return clientId ? items.filter((m) => m.clientId === clientId) : items;
+      } catch {
+        // Fallback for non-admin users
+      }
+    }
+    return fetchJSON<Message[]>(
       clientId ? `/api/messages?clientId=${clientId}` : '/api/messages',
       undefined,
       []
-    ),
-  sendMessage: (msg: Partial<Message>) =>
-    fetchJSON<Message>('/api/messages', {
+    );
+  },
+  sendMessage: async (msg: Partial<Message>) => {
+    if (hasFirebaseUser()) {
+      return createMessageInFirestore(msg);
+    }
+    return fetchJSON<Message>('/api/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(msg),
-    }),
+    });
+  },
 
   // Reports
-  getReports: (clientId?: string) =>
-    fetchJSON<ClientReport[]>(
+  getReports: async (clientId?: string) => {
+    if (hasFirebaseUser()) {
+      const items = await fetchAdminCollection<ClientReport>('reports');
+      if (items.length > 0) {
+        return clientId ? items.filter((r) => r.clientId === clientId) : items;
+      }
+    }
+    return fetchJSON<ClientReport[]>(
       clientId ? `/api/reports?clientId=${clientId}` : '/api/reports',
       undefined,
-      INITIAL_CLIENT_REPORTS
-    ),
+      clientId ? INITIAL_CLIENT_REPORTS.filter((r) => r.clientId === clientId) : INITIAL_CLIENT_REPORTS
+    );
+  },
 
   // AI PR Assistant
   callAiPRAssistant: (toolType: string, payload: any) =>
@@ -249,8 +418,38 @@ export const api = {
     ),
 
   // Analytics & Stats
-  getStats: () =>
-    fetchJSON<any>('/api/stats', undefined, {
+  getStats: async () => {
+    if (hasFirebaseUser()) {
+      try {
+        const [clients, campaigns, pressReleases, mediaCoverage, consultations, inquiries] = await Promise.all([
+          fetchAdminCollection<Client>('clients'),
+          fetchPublicCollection<Campaign>('campaigns'),
+          fetchAllPressReleasesAdmin(),
+          fetchPublicCollection<MediaCoverage>('mediaCoverage'),
+          fetchAdminCollection<Consultation>('consultations'),
+          fetchAdminCollection<Inquiry>('inquiries'),
+        ]);
+        const totalViews = pressReleases.reduce((acc, p) => acc + (p.views || 0), 0);
+        const totalDownloads = pressReleases.reduce((acc, p) => acc + (p.downloads || 0), 0);
+        return {
+          activeClients: clients.filter((c) => c.status === 'ACTIVE').length || clients.length,
+          totalClients: clients.length,
+          activeCampaigns: campaigns.length,
+          totalPressReleases: pressReleases.length,
+          totalMediaCoverage: mediaCoverage.length,
+          totalPressViews: totalViews,
+          totalPressDownloads: totalDownloads,
+          pendingConsultations: consultations.filter((c) => c.status === 'PENDING').length,
+          newInquiries: inquiries.filter((i) => i.status === 'NEW').length,
+          estimatedEarnedMediaValue: '₹48.5 Cr',
+          tier1PlacementRate: '96.8%',
+          nationalReachEstimate: '420M+',
+        };
+      } catch {
+        // Fallback below
+      }
+    }
+    return fetchJSON<any>('/api/stats', undefined, {
       activeClients: 4,
       totalClients: 4,
       activeCampaigns: 5,
@@ -263,7 +462,8 @@ export const api = {
       estimatedEarnedMediaValue: '₹48.5 Cr',
       tier1PlacementRate: '96.8%',
       nationalReachEstimate: '420M+',
-    }),
+    });
+  },
 
   getSystemInfo: () =>
     fetchJSON<any>('/api/system/info', undefined, {
@@ -289,13 +489,17 @@ export const api = {
 
   // View / Download trackers
   viewPressRelease: (id: string) =>
-    fetchJSON<{ success: boolean; views: number }>(`/api/press-releases/${id}/view`, {
-      method: 'POST',
-    }),
+    fetchJSON<{ success: boolean; views: number }>(
+      `/api/press-releases/${id}/view`,
+      { method: 'POST' },
+      { success: true, views: 0 }
+    ),
   downloadPressRelease: (id: string) =>
-    fetchJSON<{ success: boolean; downloads: number }>(`/api/press-releases/${id}/download`, {
-      method: 'POST',
-    }),
+    fetchJSON<{ success: boolean; downloads: number }>(
+      `/api/press-releases/${id}/download`,
+      { method: 'POST' },
+      { success: true, downloads: 0 }
+    ),
 
   // Admin Authentication
   adminLogin: (id: string, password: string) =>
@@ -329,8 +533,13 @@ export const api = {
     }).then((res) => res.json()),
 
   // Activity Logs
-  getActivityLogs: () =>
-    fetchJSON<any[]>('/api/activity-logs', undefined, []),
+  getActivityLogs: async () => {
+    if (hasFirebaseUser()) {
+      const logs = await fetchAdminCollection<any>('activityLogs');
+      return logs.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+    }
+    return fetchJSON<any[]>('/api/activity-logs', undefined, []);
+  },
 
   // Media Mentions Tracking (Google Search Grounded)
   getMediaMentions: (brand?: string) =>
@@ -357,11 +566,19 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  // Database Backup / Reset
-  resetDatabase: () =>
-    fetchJSON<{ success: boolean; message: string }>('/api/backup/reset', {
+  // Database Backup / Reset / Seed
+  resetDatabase: async () => {
+    if (hasFirebaseUser()) {
+      const { seededCollections } = await seedInitialFirestoreData(true);
+      return {
+        success: true,
+        message: `Synchronized Firestore dataset (${seededCollections} collections seeded).`,
+      };
+    }
+    return fetchJSON<{ success: boolean; message: string }>('/api/backup/reset', {
       method: 'POST',
-    }),
+    });
+  },
 
   // AI Moderator & Client Concierge
   chatWithConcierge: (payload: {

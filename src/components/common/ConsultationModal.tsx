@@ -190,15 +190,34 @@ export const ConsultationModal: React.FC = () => {
         if (dossierRes?.data) {
           setDossier(dossierRes.data);
         }
-      } catch (dErr) {
-        console.warn('Dossier generation fallback:', dErr);
+      } catch {
+        setDossier({
+          executiveSummary: `Strategic briefing prepared for ${formData.company} (${formData.name}) focused on ${formData.service}.`,
+          agendaItems: [
+            'Audit current media share-of-voice and competitive positioning',
+            'Align Tier-1 editorial embargo calendar across print and broadcast desks',
+            'Define executive spokesperson talking points and crisis guardrails',
+          ],
+          targetMediaPlacements: suggestedOutlets,
+          recommendedAngle: suggestedAngle,
+          embargoTimeline: 'Week 1 Narrative Lock → Week 2 Exclusive Outreach → Week 3 National Wire Syndication',
+          preCallChecklist: [
+            'Recent investor deck or milestone summary',
+            'Approved leadership headshots and boilerplate',
+            'Target launch or regulatory timeline dates',
+          ],
+        });
       } finally {
         setIsGeneratingDossier(false);
       }
-    } catch (err) {
-      // Local success fallback
-      setIsSuccess(true);
-      showToast('Consultation Scheduled', 'Our managing partners have been notified.');
+    } catch (err: any) {
+      showToast(
+        'Booking Error',
+        err?.message && !String(err.message).startsWith('{')
+          ? err.message
+          : 'Could not schedule consultation. Please verify your email and try again.',
+        'error'
+      );
     } finally {
       setIsSubmitting(false);
     }

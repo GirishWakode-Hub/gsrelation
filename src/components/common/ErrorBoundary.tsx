@@ -29,8 +29,16 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
   private handleReset = () => {
     this.setState({ hasError: false, error: undefined });
-    window.location.href = '/';
+    window.location.href = './';
   };
+
+  private getFriendlyMessage(): string {
+    const raw = this.state.error?.message || '';
+    if (raw.includes('"operationType"')) {
+      return 'A database permission or connectivity check interrupted this view. Please sign in again or return to the newsroom.';
+    }
+    return 'The workspace encountered a temporary rendering state. Click below to refresh and return to the main newsroom.';
+  }
 
   public render() {
     if (this.state.hasError) {
@@ -40,7 +48,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             <Logo size="xl" align="center" />
           </div>
           <p className="text-white/60 text-sm max-w-md mb-8 font-light leading-relaxed">
-            The workspace encountered a temporary rendering state. Click below to refresh and return to the main newsroom.
+            {this.getFriendlyMessage()}
           </p>
           <button
             onClick={this.handleReset}

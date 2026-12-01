@@ -5,20 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GS • Relation | Strategic Communications & PR</title>
     <script>
-      // Single Page Apps for GitHub Pages
-      // Redirects 404s back to root index
-      const pathSegmentsToKeep = 1; // for /pr/
-      const l = window.location;
-      l.replace(
-        l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
-        l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
-        l.pathname.slice(1).split('/').slice(pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
-        (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
-        l.hash
-      );
+      (function () {
+        var l = window.location;
+        var segments = l.pathname.split('/').filter(Boolean);
+        var isGithubPages = l.hostname.toLowerCase().endsWith('.github.io');
+        var basePath = isGithubPages && segments.length >= 2 ? '/' + segments[0] + '/' : '/';
+        var lastSegment = (segments[segments.length - 1] || '').toLowerCase();
+        var validViews = [
+          'home', 'services', 'work', 'newsroom', 'media-gallery',
+          'insights', 'about', 'contact', 'reports-analytics',
+          'client-portal', 'admin'
+        ];
+        var query = validViews.indexOf(lastSegment) !== -1 ? '?view=' + encodeURIComponent(lastSegment) : (l.search || '');
+        l.replace(l.protocol + '//' + l.host + basePath + query + l.hash);
+      })();
     </script>
   </head>
   <body>
-    <p>Redirecting to GSRelation...</p>
+    <p>Redirecting to GS • Relation...</p>
   </body>
 </html>

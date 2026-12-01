@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
 import {
   User,
   UserRole,
@@ -11,8 +12,6 @@ import {
   MediaAsset,
   Testimonial,
   PRService,
-  Inquiry,
-  Consultation
 } from '../types';
 import {
   INITIAL_USERS,
@@ -27,6 +26,14 @@ import {
   INITIAL_TESTIMONIALS
 } from '../data/mockData';
 import { api } from '../lib/api';
+import { auth } from '../firebase';
+import {
+  isFirebaseAdmin,
+  signInAdminWithGoogle,
+  signOutFirebaseAdmin,
+  seedInitialFirestoreData,
+  subscribeAdminCollection,
+} from '../lib/firebaseBackend';
 
 export type ThemeMode = 'light' | 'midnight';
 
@@ -93,10 +100,13 @@ interface PRContextType {
   navigateTo: (page: PageRoute, slug?: string) => void;
   // Admin Auth State
   isAdminAuthenticated: boolean;
+  isAuthReady: boolean;
+  isFirebaseMode: boolean;
   adminToken: string | null;
   adminUser: any | null;
   isStandaloneAdminMode: boolean;
   loginAdmin: (id: string, pass: string) => Promise<{ success: boolean; error?: string }>;
+  loginAdminWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   logoutAdmin: () => void;
 }
 
@@ -198,6 +208,10 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   }, [currentPage]);
 
   // Admin Auth State
+  const [isAuthReady, setIsAuthReady] = useState<boolean>(false);
+  const [isFirebaseMode, setIsFirebaseMode] = useState<boolean>(() => {
+    return localStorage.getItem('gsr_auth_mode') === 'firebase';
+  });
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
     return !!localStorage.getItem('gsr_admin_token');
   });
@@ -205,42 +219,109 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     return localStorage.getItem('gsr_admin_token');
   });
   const [adminUser, setAdminUser] = useState<any | null>(() => {
-    const cached = localStorage.getItem('gsr_admin_user');
-    return cached ? JSON.parse(cached) : null;
+    try {
+      const cached = localStorage.getItem('gsr_admin_user');
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
   });
 
-  // Verify cached session on mount
+  // Listen to Firebase Auth state & verify cached Express session
   useEffect(() => {
-    const token = localStorage.getItem('gsr_admin_token');
-    if (token) {
-      api
-        .adminVerifySession(token)
-        .then((res) => {
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      if (fbUser) {
+        const isAdmin = await isFirebaseAdmin(fbUser);
+        if (isAdmin) {
+          const fbAdminUser = {
+            id: fbUser.uid,
+            email: fbUser.email,
+            name: fbUser.displayName || 'Executive Admin',
+            role: 'ADMIN',
+            photoURL: fbUser.photoURL,
+          };
+          setIsAdminAuthenticated(true);
+          setIsFirebaseMode(true);
+          setAdminUser(fbAdminUser);
+          setCurrentRole('ADMIN');
+          try {
+            localStorage.setItem('gsr_auth_mode', 'firebase');
+            localStorage.setItem('gsr_admin_user', JSON.stringify(fbAdminUser));
+          } catch {
+            // ignore storage errors
+          }
+          setIsAuthReady(true);
+          return;
+        }
+      }
+
+      // If no verified Firebase admin is signed in, check legacy Express session only if not firebase mode
+      const savedMode = localStorage.getItem('gsr_auth_mode');
+      const token = localStorage.getItem('gsr_admin_token');
+      if (savedMode !== 'firebase' && token) {
+        try {
+          const res = await api.adminVerifySession(token);
           if (res.valid) {
             setIsAdminAuthenticated(true);
+            setIsFirebaseMode(false);
             setAdminUser(res.user);
-          } else {
-            setIsAdminAuthenticated(false);
-            setAdminToken(null);
-            setAdminUser(null);
-            localStorage.removeItem('gsr_admin_token');
-            localStorage.removeItem('gsr_admin_user');
+            setIsAuthReady(true);
+            return;
           }
-        })
-        .catch(() => {
-          // Keep local state if offline fallback
-        });
-    }
+        } catch {
+          // Offline fallback for local Express token if present
+        }
+      }
+
+      if (savedMode === 'firebase') {
+        setIsAdminAuthenticated(false);
+        setIsFirebaseMode(false);
+        setAdminUser(null);
+        localStorage.removeItem('gsr_auth_mode');
+        localStorage.removeItem('gsr_admin_user');
+      }
+      setIsAuthReady(true);
+    });
+
+    return () => unsubscribe();
   }, []);
+
+  const loginAdminWithGoogle = async (): Promise<{ success: boolean; error?: string }> => {
+    const res = await signInAdminWithGoogle();
+    if (res.success && res.user) {
+      setIsAdminAuthenticated(true);
+      setIsFirebaseMode(true);
+      setAdminUser(res.user);
+      setCurrentRole('ADMIN');
+      try {
+        localStorage.setItem('gsr_auth_mode', 'firebase');
+        localStorage.setItem('gsr_admin_user', JSON.stringify(res.user));
+      } catch {
+        // ignore storage quota errors
+      }
+      // Automatically initialize empty Firestore collections with agency dataset
+      try {
+        await seedInitialFirestoreData();
+      } catch (err) {
+        console.warn('Firestore seed skipped or deferred:', err);
+      }
+      await refreshData();
+      showToast('Firebase Admin Connected', `Signed in as ${res.user.email}`);
+      return { success: true };
+    }
+    return { success: false, error: res.error || 'Google authentication failed.' };
+  };
 
   const loginAdmin = async (id: string, pass: string): Promise<{ success: boolean; error?: string }> => {
     try {
       const res = await api.adminLogin(id, pass);
       if (res.success && res.token) {
         setIsAdminAuthenticated(true);
+        setIsFirebaseMode(false);
         setAdminToken(res.token);
         setAdminUser(res.user);
         setCurrentRole('ADMIN');
+        localStorage.setItem('gsr_auth_mode', 'express');
         localStorage.setItem('gsr_admin_token', res.token);
         localStorage.setItem('gsr_admin_user', JSON.stringify(res.user));
         showToast('Admin Authentication Successful', `Welcome back, ${res.user.name || 'Executive Admin'}`);
@@ -253,11 +334,14 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   const logoutAdmin = () => {
+    signOutFirebaseAdmin().catch(() => {});
     api.adminLogout().catch(() => {});
     setIsAdminAuthenticated(false);
+    setIsFirebaseMode(false);
     setAdminToken(null);
     setAdminUser(null);
     setCurrentRole('PUBLIC');
+    localStorage.removeItem('gsr_auth_mode');
     localStorage.removeItem('gsr_admin_token');
     localStorage.removeItem('gsr_admin_user');
     showToast('Admin Logged Out', 'You have been safely signed out of the command center.');
@@ -333,6 +417,37 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   useEffect(() => {
     refreshData();
   }, []);
+
+  // Real-time Firestore listeners (only attached once auth is ready & admin is authenticated via Firebase)
+  useEffect(() => {
+    if (!isAuthReady || !isAdminAuthenticated || !isFirebaseMode || !auth.currentUser) {
+      return;
+    }
+
+    const unsubClients = subscribeAdminCollection<Client>('clients', (items) => {
+      if (items.length > 0) setClients(items);
+    });
+    const unsubCampaigns = subscribeAdminCollection<Campaign>('campaigns', (items) => {
+      if (items.length > 0) setCampaigns(items);
+    });
+    const unsubPress = subscribeAdminCollection<PressRelease>('pressReleases', (items) => {
+      if (items.length > 0) {
+        setPressReleases(items.sort((a, b) => (b.date || '').localeCompare(a.date || '')));
+      }
+    });
+    const unsubCoverage = subscribeAdminCollection<MediaCoverage>('mediaCoverage', (items) => {
+      if (items.length > 0) {
+        setMediaCoverage(items.sort((a, b) => (b.date || '').localeCompare(a.date || '')));
+      }
+    });
+
+    return () => {
+      unsubClients();
+      unsubCampaigns();
+      unsubPress();
+      unsubCoverage();
+    };
+  }, [isAuthReady, isAdminAuthenticated, isFirebaseMode]);
 
   // Global Keyboard listener for search modal (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -414,10 +529,13 @@ export const PRProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         refreshData,
         navigateTo,
         isAdminAuthenticated,
+        isAuthReady,
+        isFirebaseMode,
         adminToken,
         adminUser,
         isStandaloneAdminMode,
         loginAdmin,
+        loginAdminWithGoogle,
         logoutAdmin,
       }}
     >

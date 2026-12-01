@@ -1,0 +1,395 @@
+{
+  "entities": {
+    "Client": {
+      "title": "Client",
+      "description": "Retainer PR client organization managed by GSRelation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "company": { "type": "string", "maxLength": 160 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "logoText": { "type": "string", "maxLength": 20 },
+        "logo": { "type": "string", "maxLength": 500 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["ACTIVE", "ONBOARDING", "PAUSED", "ARCHIVED"] },
+        "joinedDate": { "type": "string", "maxLength": 40 },
+        "activeCampaignsCount": { "type": "integer" },
+        "portalAccess": { "type": "boolean" },
+        "dedicatedLead": { "type": "string", "maxLength": 120 },
+        "assignedDirector": { "type": "string", "maxLength": 120 },
+        "retainerAmount": { "type": "string", "maxLength": 60 },
+        "brandSummary": { "type": "string", "maxLength": 2000 },
+        "sourceConsultationId": { "type": "string", "maxLength": 128 },
+        "initialMeetingDetails": { "type": "string", "maxLength": 1000 },
+        "conversationNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "industry", "status", "joinedDate", "activeCampaignsCount", "portalAccess", "createdAt", "updatedAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Strategic PR campaign mandate associated with a client.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["PLANNING", "IN_PROGRESS", "MEDIA_OUTREACH", "ACTIVE", "COMPLETED"] },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "objective": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "progress": { "type": "integer" },
+        "budget": { "type": "string", "maxLength": 60 },
+        "targetOutlets": { "type": "array", "description": "Max 20 outlets" },
+        "metrics": { "type": "object" },
+        "highlights": { "type": "array", "description": "Max 20 highlights" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientId", "status", "startDate", "endDate", "objective", "progress", "createdAt", "updatedAt"]
+    },
+    "PressRelease": {
+      "title": "PressRelease",
+      "description": "Official newsroom press release document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "subtitle": { "type": "string", "maxLength": 360 },
+        "slug": { "type": "string", "maxLength": 200 },
+        "company": { "type": "string", "maxLength": 160 },
+        "date": { "type": "string", "maxLength": 40 },
+        "dateline": { "type": "string", "maxLength": 120 },
+        "author": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "image": { "type": "string", "maxLength": 600 },
+        "featuredImage": { "type": "string", "maxLength": 600 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 25000 },
+        "boilerplate": { "type": "string", "maxLength": 2500 },
+        "mediaContact": { "type": "object" },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT", "SCHEDULED"] },
+        "tags": { "type": "array", "description": "Max 15 tags" },
+        "views": { "type": "integer" },
+        "downloads": { "type": "integer" },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "content", "status", "views", "createdAt", "updatedAt"]
+    },
+    "MediaCoverage": {
+      "title": "MediaCoverage",
+      "description": "Earned media placement and Tier-1 press mention record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "publication": { "type": "string", "maxLength": 140 },
+        "outletName": { "type": "string", "maxLength": 140 },
+        "publicationTier": { "type": "string", "maxLength": 60 },
+        "headline": { "type": "string", "maxLength": 300 },
+        "articleTitle": { "type": "string", "maxLength": 300 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "date": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "campaignId": { "type": "string", "maxLength": 128 },
+        "campaignName": { "type": "string", "maxLength": 200 },
+        "reach": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reachNumeric": { "type": "number" },
+        "engagement": { "type": "string", "maxLength": 80 },
+        "sentiment": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "quote": { "type": "string", "maxLength": 1000 },
+        "snippet": { "type": "string", "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "author": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "url", "date", "category", "clientId", "reach", "sentiment", "createdAt", "updatedAt"]
+    },
+    "CaseStudy": {
+      "title": "CaseStudy",
+      "description": "Client campaign case study dossier.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "client": { "type": "string", "maxLength": 160 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "campaignType": { "type": "string", "maxLength": 120 },
+        "serviceType": { "type": "string", "maxLength": 120 },
+        "heroImage": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "headlineMetric": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 40 },
+        "challenge": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "strategy": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "execution": { "type": "string", "maxLength": 5000 },
+        "metrics": { "type": "object" },
+        "results": { "type": "object" },
+        "testimonial": { "type": "object" },
+        "featured": { "type": "boolean" },
+        "mediaOutlets": { "type": "array" },
+        "tier1Outlets": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "industry", "heroImage", "summary", "challenge", "strategy", "featured", "createdAt", "updatedAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Strategic communications editorial insight article.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "excerpt": { "type": "string", "maxLength": 800 },
+        "summary": { "type": "string", "maxLength": 800 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 30000 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "author": { "type": "object" },
+        "date": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "readTime": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "image": { "type": "string", "maxLength": 600 },
+        "heroImage": { "type": "string", "maxLength": 600 },
+        "featuredImage": { "type": "string", "maxLength": 600 },
+        "tags": { "type": "array" },
+        "popular": { "type": "boolean" },
+        "views": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "slug", "content", "category", "date", "readTime", "createdAt", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Downloadable press kit, photo, video, or brand asset.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "type": { "type": "string", "enum": ["PHOTOS", "VIDEOS", "LOGOS", "PRESS_KITS", "DOCS", "B_ROLL"] },
+        "format": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "size": { "type": "string", "maxLength": 40 },
+        "fileSize": { "type": "string", "maxLength": 40 },
+        "dimensions": { "type": "string", "maxLength": 40 },
+        "duration": { "type": "string", "maxLength": 40 },
+        "downloadUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "previewUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tags": { "type": "array" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "dateAdded": { "type": "string", "maxLength": 40 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "type", "format", "downloadUrl", "previewUrl", "category", "description", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Client executive endorsement quote.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "position": { "type": "string", "maxLength": 120 },
+        "authorTitle": { "type": "string", "maxLength": 120 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "photo": { "type": "string", "maxLength": 600 },
+        "authorAvatar": { "type": "string", "maxLength": 600 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "rating": { "type": "number" },
+        "metricsSnippet": { "type": "string", "maxLength": 200 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "company", "quote", "rating", "industry", "createdAt", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Contact page strategic inquiry submission (contains PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "serviceRequired": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "budgetRange": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["NEW", "CONTACTED", "QUALIFIED", "CLOSED_WON", "ARCHIVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "company", "email", "phone", "serviceRequired", "budgetRange", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Consultation": {
+      "title": "Consultation",
+      "description": "Booked strategic PR consultation request (contains PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "preferredDate": { "type": "string", "maxLength": 40 },
+        "preferredTime": { "type": "string", "maxLength": 40 },
+        "service": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "projectDescription": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "COMPLETED", "CONVERTED"] },
+        "assignedDirector": { "type": "string", "maxLength": 120 },
+        "meetingLink": { "type": "string", "maxLength": 500 },
+        "meetingType": { "type": "string", "enum": ["DISCOVERY", "STRATEGY_SESSION", "CRISIS_SYNC", "QUARTERLY_REVIEW"] },
+        "conversationNotes": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "company", "email", "phone", "preferredDate", "preferredTime", "service", "projectDescription", "status", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Direct client-portal message between client and PR lead.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["ADMIN", "PR_TEAM", "CLIENT", "PUBLIC"] },
+        "recipientRole": { "type": "string", "enum": ["ADMIN", "PR_TEAM", "CLIENT", "PUBLIC"] },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "timestamp": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "senderName", "senderRole", "recipientRole", "clientId", "text", "timestamp", "createdAt", "updatedAt"]
+    },
+    "ClientReport": {
+      "title": "ClientReport",
+      "description": "Executive PR impact and earned media analytics report.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "period": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "generatedDate": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "keyHighlights": { "type": "array" },
+        "metrics": { "type": "object" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "executiveSummary": { "type": "string", "maxLength": 2000 },
+        "fileSize": { "type": "string", "maxLength": 40 },
+        "downloadFilename": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientId", "title", "period", "generatedDate", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actor": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["PRESS_RELEASE", "CAMPAIGN", "CLIENT", "INQUIRY", "CONSULTATION", "SYSTEM"] },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "timestamp", "action", "actor", "category", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized executive administrator profile record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Retainer PR client accounts (contains PII; admin-restricted read/write)."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Active and historical PR campaign mandates."
+    },
+    "/pressReleases/{releaseId}": {
+      "schema": { "$ref": "#/entities/PressRelease" },
+      "description": "Newsroom press releases (published releases publicly readable; drafts admin-only)."
+    },
+    "/mediaCoverage/{coverageId}": {
+      "schema": { "$ref": "#/entities/MediaCoverage" },
+      "description": "Tier-1 media placements and coverage hits."
+    },
+    "/caseStudies/{caseId}": {
+      "schema": { "$ref": "#/entities/CaseStudy" },
+      "description": "Client impact case studies."
+    },
+    "/blogPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Strategic communications insights and editorial posts."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Media gallery kits, images, and downloadable press assets."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Verified client testimonials."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Inbound contact inquiries (public create, admin-only read/update/delete)."
+    },
+    "/consultations/{consultationId}": {
+      "schema": { "$ref": "#/entities/Consultation" },
+      "description": "Inbound strategic consultation bookings (public create, admin-only read/update/delete)."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Client portal direct communication messages."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ClientReport" },
+      "description": "Client PR analytics and impact reports."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Admin-only immutable audit trail logs."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized executive admin UID directory."
+    }
+  }
+}
